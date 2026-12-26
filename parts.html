@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>parts bin</title>
+<!-- one of everything. to start a new gadget: copy this file, delete what you don't need -->
+<link rel="stylesheet" href="https://cgponkotsu.github.io/cg-benches-ui/cg.css">
+<style>/* only what this gadget does differently from cg.css */
+body{padding:6px;max-width:540px}
+.card{width:58px}
+</style></head><body>
+<section class="rack"><h2>buttons</h2><div class="r"><button>button</button><button class="on">class="on"</button><button disabled>disabled</button><button id="box">open a box</button></div>
+<div class="row"><select><option>pick one</option><option>or the other</option></select><input type="text" value="type here"></div>
+<div class="help">class="help": a hint</div><div class="err">class="err": a complaint</div></section>
+<section class="rack"><h2>knobs + flips</h2><div class="knobs">
+<div class="knob"><div class="dial" tabindex="0"></div>warp<output>50</output></div>
+<div class="knob"><div class="dial" tabindex="0"></div>smear<output>20</output></div>
+<div class="knob"><div class="dial" tabindex="0"></div>regret<output>85</output></div>
+<div class="flip"><span class="on">up</span><button role="switch" aria-checked="false"></button><span>down</span></div>
+<div class="flip"><span>dry</span><button role="switch" aria-checked="true"></button><span class="on">wet</span></div></div></section>
+<section class="rack"><h2>numbers + sliders</h2><div class="r"><span class="scrub"><button data-d="-1">−</button><input type="number" value="64"><button data-d="1">+</button></span></div>
+<label><span>slider</span><input type="range"></label></section>
+<section class="rack"><h2>strip of cards</h2><div class="strip">
+<div class="card"><div class="grip"></div>one<input type="range" class="fader" value="80"></div>
+<div class="card held"><div class="grip"></div>held<input type="range" class="fader" value="30"></div>
+<div class="card"><div class="grip"></div>three<input type="range" class="fader"></div></div></section>
+<section class="rack"><h2>screen</h2><canvas class="well" height="90"></canvas><details><summary>summary</summary><textarea>textarea</textarea></details></section>
+<dialog><div class="bar"><h2>drag me by the bar</h2><button>×</button></div>a floating box</dialog>
+<script>
+const $$=(q,f)=>document.querySelectorAll(q).forEach(f);
+/* knob: drag up/right, scroll, arrows. shift = fine. value 0..100 lives in the <output> */
+$$('.knob',k=>{const d=k.querySelector('.dial'),o=k.querySelector('output');let v=+o.value,from;
+ const set=x=>{v=Math.min(100,Math.max(0,x));o.value=Math.round(v);d.style.setProperty('--a',v*2.7-135+'deg')};set(v);
+ d.onpointerdown=e=>{d.setPointerCapture(e.pointerId);from=[e.clientX-e.clientY,v]};d.onpointerup=d.onpointercancel=()=>from=0;
+ d.onpointermove=e=>{if(from)set(from[1]+(e.clientX-e.clientY-from[0])*(e.shiftKey?.1:.6))};
+ d.addEventListener('wheel',e=>{e.preventDefault();set(v-Math.sign(e.deltaY)*(e.shiftKey?1:4))},{passive:false});
+ d.onkeydown=e=>{const s={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();set(v+s)}}});
+/* flip: click the switch or either word */
+$$('.flip',f=>{const[a,b,c]=f.children,set=d=>{b.ariaChecked=d;a.className=d?'':'on';c.className=d?'on':''};b.onclick=()=>set(b.ariaChecked!='true');a.onclick=()=>set(false);c.onclick=()=>set(true)});
+/* scrub: tap - or +, or drag the number sideways */
+$$('.scrub',s=>{const i=s.querySelector('input'),add=n=>{i.value=+i.value+n;i.dispatchEvent(new Event('input'))};let x;
+ s.querySelectorAll('button').forEach(b=>b.onclick=()=>add(+b.dataset.d));
+ i.onpointerdown=e=>{i.setPointerCapture(e.pointerId);x=e.clientX};i.onpointerup=i.onpointercancel=()=>x=null;i.onpointermove=e=>{if(x!=null){const n=(e.clientX-x)/4|0;if(n){add(n);x+=n*4}}}});
+/* box */
+const D=document.querySelector('dialog'),bar=D.querySelector('.bar');document.getElementById('box').onclick=()=>D.show();bar.lastChild.onclick=()=>D.close();
+bar.onpointerdown=e=>{if(e.target.tagName=='BUTTON')return;const r=D.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;bar.setPointerCapture(e.pointerId);
+ bar.onpointermove=v=>D.style.cssText=`position:fixed;margin:0;left:${v.clientX-x}px;top:${v.clientY-y}px`;bar.onpointerup=bar.onpointercancel=()=>bar.onpointermove=null};
+/* something on the screen */
+const c=document.querySelector('canvas').getContext('2d');c.strokeStyle='#ffb02e';c.beginPath();for(let x=0;x<300;x++)c.lineTo(x,45+30*Math.sin(x/9)*Math.sin(x/70));c.stroke();
+</script></body></html>

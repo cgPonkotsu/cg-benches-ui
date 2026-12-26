@@ -1,0 +1,96 @@
+/* cg.css: one rack, many gadgets. put this ABOVE a gadget's own <style>, so the gadget always wins:
+   <link rel="stylesheet" href="https://cgponkotsu.github.io/cg-benches-ui/cg.css">
+   edit it with live previews of every gadget: https://cgponkotsu.github.io/cg-benches-ui/ */
+
+/* paint: change a color here and it changes everywhere */
+:root{
+--bg:#141311;    /* behind the rack */
+--metal:#2a2825; /* rack panels, dialogs */
+--plate:#353330; /* buttons, cards */
+--line:#55514a;  /* soft border */
+--well:#111;     /* sunk in: screens, number boxes */
+--fg:#e8e4da;    /* text */
+--dim:#a9a397;   /* titles, hints */
+--off:#77726a;   /* text of whatever is not picked */
+--lit:#ffb02e;   /* the lamp: values, needles, on */
+--bad:#ff7a5c;   /* errors */
+--edge:1px solid #000;
+--fs:12px;       /* base text size */
+color-scheme:dark}
+*{box-sizing:border-box;line-height:1em}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs) ui-monospace,Menlo,Consolas,monospace}
+
+/* rack panel, with a screw in each corner */
+.rack{position:relative;min-width:0;background:var(--metal);border:var(--edge);border-radius:5px;padding:6px 12px;margin-bottom:6px}
+.rack:before,.rack:after{content:"";position:absolute;top:6px;bottom:6px;left:4px;width:5px;background:radial-gradient(circle,#999 40%,#0000 45%) top/5px 5px no-repeat,radial-gradient(circle,#999 40%,#0000 45%) bottom/5px 5px no-repeat}
+.rack:after{left:auto;right:4px}
+
+/* words */
+h2{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin:0 0 5px;color:var(--dim)}
+summary{cursor:pointer;color:var(--dim);margin:4px 0}
+.help{font-size:10px;color:var(--dim);margin-bottom:5px}
+.err{color:var(--bad);white-space:pre-wrap}
+
+/* rows: .r wraps, .row never does, .strip scrolls sideways */
+.r{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.row{display:flex;gap:5px;margin:4px 0}
+.strip{display:flex;gap:3px;overflow-x:auto;padding-bottom:6px}
+
+/* button. lit when it has class "on" or aria-pressed=true */
+button{font:inherit;color:inherit;background:var(--plate);border:var(--edge);border-radius:3px;padding:3px 6px;margin:0 0 2px;cursor:pointer;box-shadow:inset 0 1px #fff2,0 2px #000}
+button:active{transform:translateY(2px);box-shadow:none}
+button.on,button[aria-pressed=true]{background:var(--lit);color:#000}
+:disabled{opacity:.35;cursor:default}
+
+/* boxes you type or pick in */
+input,select,textarea{font:inherit;color:var(--lit);background:var(--well);border:var(--edge);border-radius:3px;padding:3px 5px}
+textarea{width:100%;height:220px;color:var(--fg);white-space:pre}
+label{display:flex;align-items:center;gap:8px;margin:3px 0}
+label span{flex:none;width:64px;overflow:hidden;text-overflow:ellipsis}
+label input,label select{flex:1;min-width:0}
+
+/* screen: put it on a canvas or svg */
+.well{display:block;width:100%;background:var(--well);border:var(--edge);border-radius:3px;touch-action:none}
+
+/* knob: --a on the dial is its angle, -135deg to 135deg */
+.knobs{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-start;gap:4px 2px}
+.knob{width:52px;text-align:center;user-select:none;font-size:10px}
+.knob output{display:block;color:var(--lit)}
+.dial{position:relative;width:28px;height:28px;margin:0 auto 3px;border-radius:50%;background:radial-gradient(#55514b 55%,#1a1917 60%);border:2px solid #000;touch-action:none;cursor:ns-resize;transform:rotate(var(--a))}
+.dial:after{content:"";position:absolute;left:50%;top:1px;width:2px;height:9px;margin-left:-1px;background:var(--lit)}
+.dial:focus-visible{outline:2px solid var(--lit)}
+
+/* flip: two-way switch, a word above and below. aria-checked=true is down */
+.flip{display:flex;flex-direction:column;align-items:center;gap:2px;width:48px;font-size:10px;user-select:none}
+.flip span{cursor:pointer;color:var(--off)}
+.flip span.on{color:var(--fg)}
+.flip button{position:relative;width:18px;height:32px;padding:0;margin:0;border-radius:9px;background:var(--well);box-shadow:none}
+.flip button:active{transform:none}
+.flip button:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--lit)}
+.flip button[aria-checked=true]:after{top:16px}
+
+/* scrub: - number + , drag the number */
+.scrub{display:flex;align-items:center;gap:2px}
+.scrub button{margin:0;padding:3px 7px;touch-action:none;user-select:none}
+.scrub input{width:64px;text-align:center;cursor:ew-resize;touch-action:none;-moz-appearance:textfield}
+.scrub input::-webkit-inner-spin-button{display:none}
+.scrub:has(input:disabled) button{opacity:.35}
+
+/* slider lies down, .fader stands up. chrome and firefox each need their own copy of the cap */
+input[type=range]{appearance:none;height:20px;padding:0;border:0;background:linear-gradient(#000,#000) center/100% 4px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:20px;border-radius:2px;border:var(--edge);background:linear-gradient(90deg,#777 45%,var(--lit) 45% 55%,#555 55%)}
+input[type=range]::-moz-range-thumb{width:12px;height:18px;border-radius:2px;border:var(--edge);background:linear-gradient(90deg,#777 45%,var(--lit) 45% 55%,#555 55%)}
+input.fader{writing-mode:vertical-lr;direction:rtl;width:30px;height:96px;margin:2px 0;background:linear-gradient(#000,#000) center/4px 100% no-repeat}
+input.fader::-webkit-slider-thumb{width:30px;height:16px;background:linear-gradient(#777 45%,var(--lit) 45% 55%,#555 55%)}
+input.fader::-moz-range-thumb{width:28px;height:14px;background:linear-gradient(#777 45%,var(--lit) 45% 55%,#555 55%)}
+
+/* card: a small thing that sits in a .strip. .grip is the ridged bit you drag it by */
+.card{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--plate);border:var(--edge);border-radius:3px;padding:4px 2px}
+.card.held{outline:2px solid var(--lit)}
+.grip{align-self:stretch;height:11px;cursor:grab;touch-action:none;background:repeating-linear-gradient(#0000 0 2px,var(--off) 2px 3px) center/24px 9px no-repeat}
+.held .grip{cursor:grabbing}
+
+/* floating box. .bar is its title strip */
+dialog{background:var(--metal);color:var(--fg);border:var(--edge);border-radius:6px;padding:10px 12px;width:min(380px,92vw);max-height:90vh;overflow:auto;box-shadow:0 8px 30px #000a}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;cursor:move;touch-action:none}
+.bar h2{margin:0}
